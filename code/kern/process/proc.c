@@ -80,6 +80,7 @@ static int nr_process = 0;
 
 void kernel_thread_entry(void);
 void forkrets(struct trapframe *tf);
+void kernel_execve_ret(struct trapframe *tf, uintptr_t kstacktop);
 void switch_to(struct context *from, struct context *to);
 
 // alloc_proc - alloc a proc_struct and init all fields of proc_struct
@@ -912,22 +913,21 @@ int do_kill(int pid)
 static int
 kernel_execve(const char *name, unsigned char *binary, size_t size)
 {
-    int64_t ret = 0, len = strlen(name);
-    //   ret = do_execve(name, len, binary, size);
-    asm volatile(
-        "li a0, %1\n"
-        "lw a1, %2\n"
-        "lw a2, %3\n"
-        "lw a3, %4\n"
-        "lw a4, %5\n"
-        "li a7, 10\n"
-        "ebreak\n"
-        "sw a0, %0\n"
-        : "=m"(ret)
-        : "i"(SYS_exec), "m"(name), "m"(len), "m"(binary), "m"(size)
-        : "memory");
-    cprintf("ret = %d\n", ret);
-    return ret;
+    int ret = do_execve(name, strlen(name), binary, size);
+    if (ret != 0)
+    {
+        cprintf("kernel_execve: do_execve failed: %d\n", ret);
+        return ret;
+    }
+
+    /*
+     * do_execve()/load_icode() has prepared current->tf for the new user
+     * program.  Copy that frame to the top of the current kernel stack and
+     * jump into __trapret, so the normal return path (RESTORE_ALL + sret)
+     * takes us to U-mode instead of going through an artificial ebreak.
+     */
+    kernel_execve_ret(current->tf, current->kstack + KSTACKSIZE);
+    return 0;
 }
 
 #define __KERNEL_EXECVE(name, binary, size) ({           \

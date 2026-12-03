@@ -99,7 +99,7 @@ void exception_handler(struct trapframe *tf)
 
 #### 模块功能描述
 
-本模块实现把系统从内核线程推进到第一个用户程序：`init_main` 创建 `user_main` 并等待其退出，`user_main` 通过 `kernel_execve` 把自身从内核线程转成用户进程；`kernel_execve` 经 ebreak 进入 trap 返回路径，之后由 `do_execve` 回收旧地址空间、`load_icode` 装载 ELF、建立用户页表和栈并配置 trapframe，最后由 sret 回到 U 模式，并由`do_wait` 进行回收。
+本模块实现把系统从内核线程推进到第一个用户程序：`init_main` 创建 `user_main` 并等待其退出，`user_main` 通过 `kernel_execve` 把自身从内核线程转成用户进程；`kernel_execve` 接入 trap 返回路径，之后由 `do_execve` 回收旧地址空间、`load_icode` 装载 ELF、建立用户页表和栈并配置 trapframe，最后由 sret 回到 U 模式，并由`do_wait` 进行回收。
 
 
 **需要实现/修改的函数**

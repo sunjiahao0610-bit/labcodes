@@ -1,4 +1,5 @@
 [PROMPT]
+
 **任务**：修改文件 `kern/schedule/default_sched_stride.c` 和 `kern/schedule/sched.c`，完成基于优先队列（斜堆）的 Stride Scheduling 调度算法模块，并将其接入系统调度框架。其中：
 - `kern/schedule/default_sched_stride.c`：定义 `BIG_STRIDE` 常量，补全或完善 Stride 调度器所需的 6 个核心函数及 `stride_sched_class` 调度类定义；
 - `kern/schedule/sched.c`：修改 `sched_init()` 函数，将当前激活的调度类切换为 `stride_sched_class`。
@@ -8,6 +9,7 @@
 **输出要求**：直接进行文件操作，严格依据下面 `[RELY]`、`[GUARANTEE]`、`[SPECIFICATION]` 中提供的工程真实上下文和行为规格完成实现，不要引入无关功能。
 
 [RELY]
+```c
 // 宏定义（来自 kern/schedule/default_sched_stride.c、kern/schedule/sched.h、kern/process/proc.h）
 #define USE_SKEW_HEAP 1
 #define MAX_TIME_SLICE 5
@@ -65,9 +67,11 @@ static inline void list_init(list_entry_t *elm);
 
 // 来自 kern/debug/assert.h
 // assert(expr)
+```
 
 [GUARANTEE]
 必须在 `kern/schedule/default_sched_stride.c` 中实现或确认完整的主要接口：
+```c
 #define BIG_STRIDE 0x7FFFFFFF
 
 static int proc_stride_comp_f(void *a, void *b);
@@ -78,9 +82,12 @@ static struct proc_struct *stride_pick_next(struct run_queue *rq);
 static void stride_proc_tick(struct run_queue *rq, struct proc_struct *proc);
 
 struct sched_class stride_sched_class;
+```
 
 必须在 `kern/schedule/sched.c` 中修改的接口：
+```c
 void sched_init(void); // 将当前调度类从 &default_sched_class 切换为 &stride_sched_class
+```
 
 你可以根据需要添加：
 - 模块内部辅助函数（必须设为 `static`）

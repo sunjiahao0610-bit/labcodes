@@ -97,8 +97,6 @@ extern struct mm_struct *check_mm_struct;
 
 void interrupt_handler(struct trapframe *tf)
 {
-    enum { SHUTDOWN_AFTER = 10 };
-    static size_t num = 0;
     intptr_t cause = (tf->cause << 1) >> 1;
     switch (cause)
     {
@@ -132,13 +130,6 @@ void interrupt_handler(struct trapframe *tf)
          */
         clock_set_next_event();
         ticks++;
-        if (ticks % TICK_NUM == 0) {
-            print_ticks();
-            num++;
-            if (num == SHUTDOWN_AFTER) {
-                sbi_shutdown();
-            }
-        }
 
         // lab6: 时钟中断时驱动调度器的时间片
         if (current != NULL) {

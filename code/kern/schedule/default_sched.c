@@ -19,6 +19,7 @@ RR_init(struct run_queue *rq)
 {
     list_init(&rq->run_list);
     rq->proc_num = 0;
+    rq->max_time_slice = MAX_TIME_SLICE;
 }
 
 /*
